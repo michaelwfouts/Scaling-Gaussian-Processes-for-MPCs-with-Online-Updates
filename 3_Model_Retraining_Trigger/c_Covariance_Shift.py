@@ -33,7 +33,7 @@ gp_model_dh2 = joblib.load('GP_Models/gp_model_dh2_2SP_with_noise.pkl')
 MPC_DATA_PATH = 'data/Covariance_Shift_Results.csv'
 
 # Retraining Variables
-MMD_THRESHOLD = 0.8  # Tune this based on your system
+MMD_THRESHOLD = 0.8**2  # Tune this based on your system
 MMD_SAMPLE_WINDOW = 20  # Minimum samples before computing MMD
 MIN_DATA_FOR_RETRAIN = 10  # Minimum count to trigger retrain
 MMD_TIME_DELAY = 100

@@ -9,3 +9,4 @@ scipy
 gpytorch
 joblib
 torch
+pyserial

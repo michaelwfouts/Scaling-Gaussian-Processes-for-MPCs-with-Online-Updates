@@ -507,4 +507,4 @@ def mmd_linear(X_source, X_target, kernel='rbf', gamma=None, total_data_points=1
         (2 * K_st.sum()) / (n * m)
     )
     
-    return np.sqrt(max(0, mmd_sq))
+    return mmd_sq

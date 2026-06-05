@@ -1,5 +1,5 @@
 import pandas as pd
-import helper_functions_disc as hf
+import helper_functions_FoKL as hf
 import os
 import serial # pyserial
 import time
@@ -9,8 +9,6 @@ import joblib
 from src import FoKLRoutines
 import numpy as np
 from scipy.optimize import minimize
-
-os.chdir('Z_Arduino_Code')
 
 # --- Configuration Parameters ---
 SERIAL_PORT = 'COM3'  # Adjust the port as needed
@@ -39,17 +37,17 @@ INITIAL_H2_INCHES = 0
 READING_DELAY_STEPS = 0
 
 # Load in models
-gp_model_dh1 = FoKLRoutines.load('1_PID_Controls_Lab/GP_Models/discrepancy_h1_model.fokl', directory=None)
-gp_model_dh2 = FoKLRoutines.load('1_PID_Controls_Lab/GP_Models/discrepancy_h2_model.fokl', directory=None)
-MPC_DATA_PATH = '1_PID_Controls_Lab/data/FoKL_disc.csv'
+gp_model_dh1 = FoKLRoutines.load('GP_Models/h1_model.fokl', directory=None)
+gp_model_dh2 = FoKLRoutines.load('GP_Models/h2_model.fokl', directory=None)
+MPC_DATA_PATH = 'data/FoKL_no_prior_v1.csv'
 
 # Retraining Variables
 # Threshold on the windowed average error (if average of last WINDOW_SIZE errors
 # exceeds this value, retraining is triggered)
-COST_THRESHOLD = 4000      
+COST_THRESHOLD = 4000     
 ABS_ERROR_TIME_DELAY = 60
 WINDOW_SIZE = 10  # number of recent errors to average for retrigger decision
-HISTORICAL_DATA_PATH = '1_PID_Controls_Lab/data/pid_data_20251216_135551.csv' # Path to your long-term data log
+HISTORICAL_DATA_PATH = 'data/pid_data_20251216_135551.csv' # Path to your long-term data log
 
 # --- Serial Connection Setup ---
 try:
@@ -98,12 +96,6 @@ mpc_controller = hf.MPCController(
     R=R_VALUE,
     time_step=TIME_STEP
 )
-
-# Assign Physics Model Constants
-mpc_controller.valve_constant = 0.627375
-mpc_controller.valve_exp = 0.547596
-mpc_controller.h1_constant = 0.508781
-mpc_controller.h2_constant = 0.385073
 
 # Record the absolute start time of the experiment
 experiment_start_time = time.time()
@@ -173,16 +165,10 @@ try:
                     
                     # Retrain GP models using current session data + historical data
                     start_time = time.perf_counter()
-                    gp_model_dh1, gp_model_dh2, valve_constant_opt, valve_exp_opt, h1_constant_opt, h2_constant_opt = hf.retrain_gp_models(data.copy(), HISTORICAL_DATA_PATH, gp_model_dh1, gp_model_dh2)
-
+                    gp_model_dh1, gp_model_dh2 = hf.retrain_gp_models(data.copy(), HISTORICAL_DATA_PATH, gp_model_dh1, gp_model_dh2)
                     # Set Physics Model values
                     mpc_controller.model_tank1 = gp_model_dh1
                     mpc_controller.model_tank2 = gp_model_dh2
-                    mpc_controller.valve_constant = valve_constant_opt
-                    mpc_controller.valve_exp = valve_exp_opt
-                    mpc_controller.h1_constant = h1_constant_opt
-                    mpc_controller.h2_constant = h2_constant_opt
-
                     end_time = time.perf_counter()
                     elapsed_time = end_time - start_time
                     
@@ -234,13 +220,13 @@ except Exception as e:
     raise e
 
 finally:
-    hf.send_pwm_value(ser, 0)  # Ensure the control valve is fully closed
+    hf.send_pwm_value(ser, 100)  # Ensure the control valve is fully closed
     ser.close()  # Close the serial port
     print("🔌 Experiment finished.")
     if not data.empty:
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        data.to_csv(f'disc_mpc_training_data_log_{timestamp}.csv', index=False)
-        print(f"📊 All collected MPC training data successfully saved to 'mpc_training_data_log_{timestamp}.csv'.")
+        data.to_csv(f'fokl_mpc_training_data_log_{timestamp}.csv', index=False)
+        print(f"📊 All collected MPC training data successfully saved to 'fokl_mpc_training_data_log_{timestamp}.csv'.")
         print(f"Total {len(data)} records saved.")
     else:
         print("🤷 No data was collected during the routine, so no CSV file was created.")

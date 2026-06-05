@@ -1,6 +1,6 @@
-# Scaling Gaussian Processes for MPCs with Online Updates: A Framework for Model Selection and Re-identification in Big Data Process Controls
+# Scaling Gaussian Processes for Deterministic Model Predictive Control with Online Updates: A Framework for Model Selection and Re-identification in Process Control
 
-This repository contains the code and data associated with the paper **"Scaling Gaussian Processes for MPCs with Online Updates: A Framework for Model Selection and Re-identification in Big Data Process Controls"**. 
+This repository contains the code and data associated with the paper **"Scaling Gaussian Processes for Deterministic Model Predictive Control with Online Updates: A Framework for Model Selection and Re-identification in Process Control"**. 
 
 ## Overview
 
@@ -38,7 +38,13 @@ Implements and compares different strategies for updating the GP models online.
     *   **Sparse GPs:** `d_kmeans.py`, `e_MML.py`
 *   **Helper Functions:** Specialized helper scripts for each method (e.g., `helper_functions_FoKL.py`).
 
-### [5. Experimental Setup](5_Experimental_Setup/)
+### [5. Stability and Recursive Feasibility](5_Stability_and_Recursive_Feasibility/)
+Contains the analysis and linearization of the GP model to assess stability and recursive feasibility criteria for the MPC across the full operating range.
+*   **Stability Analysis:** `a_multi_setpoint_stability_analysis_discrete.py` evaluates discrete-time local stability by computing eigenvalues of the linearized system at multiple equilibrium setpoints.
+*   **Time Constant Analysis:** `b_time_constant_analysis_discrete.py` derives the time constants of the linearized plant model by mapping discrete eigenvalues to their continuous-time equivalents.
+*   **Terminal Set Design:** `c_terminal_set_design.py` constructs terminal invariant sets using the Discrete-Time Algebraic Riccati Equation (DARE) to provide theoretical guarantees of recursive feasibility.
+
+### [6. Experimental Setup](6_Experimental_Setup/)
 Contains the code used for the physical cascaded tanks experiment validation.
 *   **Python Arduino Scripts:** `a_Verification_Test_Code.py` and `b_PID_Test.py`.
 *   **Online Training:** Scripts for running the experiment with difference models and retraining strategies (e.g., `d_FoKL_with_retrain.py`, `f_sqrt_with_retrain.py`).
